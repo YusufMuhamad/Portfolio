@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Make Room</title>
+<style>
+@font-face{font-family:"Archivo Black";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/archivo-black-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:400;font-style:normal;font-display:swap;src:url(assets/fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:500;font-style:normal;font-display:swap;src:url(assets/fonts/inter-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:600;font-style:normal;font-display:swap;src:url(assets/fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter";font-weight:700;font-style:normal;font-display:swap;src:url(assets/fonts/inter-latin-700-normal.woff2) format("woff2")}
+</style>
+<style>
+:root{--cream:#F4F1EA;--ink:#111;--orange:#FF4F1F;--gray:#5d5b55;--head:"Archivo Black","Arial Black",Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#161616;color:var(--ink);font:400 14px/1.35 "Inter",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.app{position:relative;container-type:inline-size;width:100%;min-height:100vh;min-height:100svh;margin:0 auto;background:var(--cream);overflow-x:hidden}
+@media(min-width:600px){body{display:grid;place-items:center;min-height:100vh;padding:2vh 0}.app{--h:min(96vh,1040px);height:var(--h);min-height:0;width:calc(var(--h)*.45);border-radius:30px;overflow-y:auto}.app .screen{min-height:100%}}
+.screen{--u:calc(100cqw/340);font-size:calc(14*var(--u));display:none;padding:calc(env(safe-area-inset-top,0px) + calc(26*var(--u))) calc(20*var(--u)) calc(22*var(--u));min-height:100svh}
+.screen.on{display:flex;flex-direction:column}
+.fill{flex:1 1 auto;min-height:calc(14*var(--u))}
+.screen.on{display:flex;flex-direction:column;animation:in .45s var(--ease) backwards}
+.h{margin:0;font:400 calc(28*var(--u))/1.08 var(--head);letter-spacing:-.015em}
+.sq{display:inline-block;width:.62em;height:.62em;margin:0 .06em;background:var(--orange);border-radius:22%}
+.sub{margin:calc(10*var(--u)) 0 0;color:#333}
+.lab{display:block;margin:calc(20*var(--u)) 0 calc(8*var(--u));font:400 calc(12*var(--u))/1 var(--head);}
+.btn{display:block;width:100%;padding:calc(15*var(--u)) calc(18*var(--u));border-radius:calc(999*var(--u));background:var(--orange);color:#fff;font:400 calc(16*var(--u))/1 "Inter",sans-serif;text-align:center}
+.btn.line{background:none;color:var(--ink);border:calc(1.5*var(--u)) solid var(--ink)}
+.btn.off{opacity:.5}
+.btn svg{width:calc(16*var(--u));height:calc(16*var(--u));vertical-align:calc(-2*var(--u));margin-right:calc(8*var(--u))}
+.link{display:block;margin:calc(12*var(--u)) auto 0;font-size:calc(11*var(--u));text-decoration:underline;text-underline-offset:calc(3*var(--u))}
+.chips{display:flex;flex-wrap:wrap;gap:calc(8*var(--u))}
+.chip{padding:calc(9*var(--u)) calc(14*var(--u));border:calc(1.5*var(--u)) solid var(--ink);border-radius:calc(999*var(--u));font:400 calc(11*var(--u))/1 var(--head)}
+.chip.on{border-color:var(--orange);color:var(--orange)}
+input[type=range]{width:100%;margin:calc(6*var(--u)) 0 0;-webkit-appearance:none;appearance:none;height:calc(22*var(--u));background:none}
+input[type=range]::-webkit-slider-runnable-track{height:calc(4*var(--u));background:var(--ink);border-radius:calc(2*var(--u))}
+input[type=range]::-moz-range-track{height:calc(4*var(--u));background:var(--ink);border-radius:calc(2*var(--u))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:calc(20*var(--u));height:calc(20*var(--u));margin-top:calc(-8*var(--u));border-radius:50%;background:var(--orange);border:0}
+input[type=range]::-moz-range-thumb{width:calc(20*var(--u));height:calc(20*var(--u));border-radius:50%;background:var(--orange);border:0}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:calc(1.5*var(--u)) solid var(--ink)}
+.seg button{padding:calc(11*var(--u)) 0;font-weight:500;font-size:calc(13*var(--u))}
+.seg button+button{border-left:calc(1.5*var(--u)) solid var(--ink)}
+.seg button.on{background:var(--orange);font:400 calc(13*var(--u))/1 var(--head)}
+.box{position:relative;display:flex;justify-content:space-between;align-items:center;margin-top:calc(14*var(--u));padding:calc(12*var(--u)) calc(14*var(--u));border:calc(1.5*var(--u)) solid var(--ink)}
+.dbox{margin-top:calc(14*var(--u));padding:calc(12*var(--u)) calc(14*var(--u)) calc(14*var(--u));border:calc(1.5*var(--u)) solid var(--ink)}.dbox .box{margin:0;padding:0;border:0}
+.tbox{gap:calc(10*var(--u));justify-content:flex-start}.tbox>span{flex:1}.tbox>svg:last-of-type{margin-left:auto}
+.box small{display:block;font-size:calc(10*var(--u));color:var(--gray)}
+.box b{font:400 calc(13*var(--u))/1.2 var(--head)}
+.box select,.box input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.ico{display:flex;align-items:center;gap:calc(4*var(--u));padding:calc(5*var(--u)) calc(7*var(--u));border:calc(1*var(--u)) solid var(--ink);border-radius:calc(8*var(--u))}
+.ico svg,.box>svg{width:calc(14*var(--u));height:calc(14*var(--u))}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(6*var(--u));margin-top:calc(12*var(--u))}
+.day{padding:calc(8*var(--u)) 0;border:calc(1.5*var(--u)) solid var(--ink);font-size:calc(11*var(--u));text-align:center;line-height:1.2}
+.day b{display:block;font:400 calc(15*var(--u))/1.2 var(--head)}
+.day.on{background:var(--orange);border-color:var(--orange)}
+.prev{position:relative;display:grid;place-items:center;aspect-ratio:16/10;margin-top:calc(16*var(--u));background:#111;color:#fff;font-size:calc(12*var(--u))}
+.prev.w{aspect-ratio:16/9;margin-top:0}
+.prev i{position:absolute;right:calc(10*var(--u));bottom:calc(8*var(--u));font-style:normal;font-size:calc(10*var(--u))}
+.room{display:flex;justify-content:space-between;gap:calc(10*var(--u));width:100%;margin-top:calc(12*var(--u));padding:calc(10*var(--u)) calc(12*var(--u));border:calc(1.5*var(--u)) solid var(--ink);text-align:left;font-size:calc(10*var(--u));line-height:1.3}
+.room b{display:block;font:400 calc(11*var(--u))/1.3 var(--head)}
+.room em{display:block;margin-top:calc(1*var(--u));font-weight:600;font-size:calc(9*var(--u))}
+.room>b{white-space:nowrap}
+.room.on{background:var(--orange);border-color:var(--orange)}
+.prev.fl{flex:1 1 auto;aspect-ratio:auto;min-height:calc(150*var(--u))}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(8*var(--u));margin:calc(8*var(--u)) 0 calc(18*var(--u))}
+.thumbs button{padding:calc(10*var(--u)) 0;border:calc(1.5*var(--u)) solid var(--ink);background:#d8d5cc;font-size:calc(11*var(--u))}
+.thumbs button.on{border-color:var(--orange);background:#ece9e1}
+.th{display:flex;justify-content:space-between;align-items:flex-start;gap:calc(12*var(--u))}.th .sq{width:calc(14*var(--u));height:calc(14*var(--u));margin:calc(6*var(--u)) 0 0;flex:none}
+.rv .line-row{border:0;padding:calc(5*var(--u)) 0}
+.pills{display:grid;grid-template-columns:1fr 1fr;gap:calc(8*var(--u))}
+.pills span{padding:calc(7*var(--u)) calc(8*var(--u));border:calc(1.5*var(--u)) solid var(--ink);border-radius:calc(999*var(--u));font-size:calc(10*var(--u));text-align:center}
+.t{margin:0 0 calc(8*var(--u));font:400 calc(22*var(--u))/1.1 var(--head);}
+.p{margin:calc(6*var(--u)) 0 0;font-size:calc(12*var(--u))}
+.sm{margin:calc(20*var(--u)) 0 calc(6*var(--u));font:400 calc(12*var(--u))/1 var(--head);}
+.line-row{display:flex;justify-content:space-between;padding:calc(9*var(--u)) 0;font-size:calc(12*var(--u));border-bottom:calc(1*var(--u)) solid #cfccc2}
+.line-row b{font:400 calc(12*var(--u))/1 var(--head)}
+.total{display:flex;justify-content:space-between;margin-top:calc(12*var(--u));font:400 calc(18*var(--u))/1 var(--head);}
+.fine{margin:calc(26*var(--u)) 0 calc(14*var(--u));font-size:calc(10*var(--u));color:#444}
+.icons{display:flex;justify-content:space-between;margin:calc(6*var(--u)) calc(4*var(--u)) calc(24*var(--u))}
+.icons svg{width:calc(36*var(--u));height:calc(36*var(--u))}
+.gap{margin-top:calc(22*var(--u))}
+.tag{font:400 calc(10*var(--u))/1 var(--head);letter-spacing:.04em}
+.brand{font:400 calc(12*var(--u))/1 var(--head);letter-spacing:.02em}
+.card{position:relative;margin:calc(16*var(--u)) 0 calc(18*var(--u));padding:calc(16*var(--u));background:#111;color:#fff}
+.card::after{content:"";position:absolute;right:calc(-6*var(--u));top:calc(-6*var(--u));width:calc(20*var(--u));height:calc(20*var(--u));background:var(--orange);border-radius:22%}
+.ci{display:inline-block;width:calc(16*var(--u));height:calc(16*var(--u));object-fit:contain;flex:none;vertical-align:calc(-3*var(--u))}
+.chip{display:inline-flex;align-items:center}.chip .ci{width:calc(14*var(--u));height:calc(14*var(--u));margin:0 calc(7*var(--u)) 0 0;vertical-align:0}
+.room{align-items:center}.room>.ci{width:calc(32*var(--u));height:calc(32*var(--u));margin-right:calc(2*var(--u))}.room>span{flex:1}
+.icons{align-items:center}.icons .ci{width:calc(36*var(--u));height:calc(36*var(--u));}
+.sm .ci{width:calc(15*var(--u));height:calc(15*var(--u));margin-right:calc(6*var(--u));vertical-align:calc(-2*var(--u))}
+.bk b .ci{width:calc(15*var(--u));height:calc(15*var(--u));margin-right:calc(7*var(--u));vertical-align:calc(-2*var(--u))}
+.card-ci{position:absolute;right:calc(16*var(--u));bottom:calc(16*var(--u));width:calc(44*var(--u))!important;height:calc(44*var(--u))!important;opacity:.92}
+#login{position:relative}
+.stk{display:inline-block;padding:calc(7*var(--u)) calc(16*var(--u));background:url(assets/sticker.png) center/100% 100% no-repeat;color:#111;font:400 calc(10*var(--u))/1 var(--head);transform:rotate(-2deg);margin-bottom:calc(6*var(--u))}
+.lbl{display:inline-block;padding:calc(6*var(--u)) calc(16*var(--u));background:url(assets/label-tag.png) center/100% 100% no-repeat;color:#fff;font:400 calc(10*var(--u))/1 var(--head);letter-spacing:.04em}
+.ic{width:calc(15*var(--u));height:calc(15*var(--u));vertical-align:calc(-3*var(--u));margin-right:calc(7*var(--u))}
+.big{width:calc(34*var(--u));height:calc(34*var(--u));display:block}
+.pv{isolation:isolate}.pv::before{content:"";position:absolute;inset:0;background:var(--bg) center/cover;opacity:.4;z-index:-1}
+.card small{display:block;font-size:calc(10*var(--u));opacity:.8}
+.card h2{margin:calc(6*var(--u)) 0 calc(4*var(--u));font:400 calc(27*var(--u))/1 var(--head);text-transform:uppercase}
+.card p{margin:calc(2*var(--u)) 0;font-size:calc(11*var(--u))}
+.bk{margin-top:calc(10*var(--u));padding:calc(10*var(--u)) calc(12*var(--u));border:calc(1.5*var(--u)) solid var(--ink)}
+.bk div{display:flex;justify-content:space-between;align-items:center}
+.bk b{font-weight:800;font-size:calc(13*var(--u))}
+.bk em{padding:calc(3*var(--u)) calc(8*var(--u));border-radius:calc(999*var(--u));background:var(--orange);font:400 calc(10*var(--u))/1 var(--head);font-style:normal}
+.bk small{display:block;font-size:calc(10*var(--u));margin:calc(2*var(--u)) 0 calc(6*var(--u))}
+.bk a{font-size:calc(10*var(--u));text-decoration:underline;cursor:pointer}
+.login{position:relative}
+.dots{background:url(assets/pat-5.png) 0 0/calc(126*var(--u)) auto no-repeat!important;position:absolute;left:0;top:calc(-8*var(--u));width:calc(42*var(--u));height:calc(42*var(--u));}
+.logo{margin:calc(18*var(--u)) 0 0;text-align:center;line-height:0}.logo img{height:calc(24*var(--u));width:auto}
+.brand img{height:calc(14*var(--u));width:auto;display:block}
+.pic{position:relative;flex:1;min-height:calc(250*var(--u));margin:calc(14*var(--u)) 0 0}
+.pic{display:flex;align-items:center;justify-content:center}.pw{position:relative;width:calc(296*var(--u));margin-left:calc(31*var(--u));flex:none}.pw img{display:block;width:100%;height:auto}
+.pw::after{content:"";position:absolute;left:11%;bottom:calc(-4*var(--u));width:calc(26*var(--u));height:calc(26*var(--u));background:var(--orange);border-radius:22%}
+.haz{height:calc(8*var(--u));margin:0 calc(-20*var(--u)) calc(40*var(--u));background:url(assets/pat-6.png) 0 0/calc(206*var(--u)) auto repeat-x}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);padding:10px 16px;border-radius:999px;background:#111;color:#fff;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---- motion ---- */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes in{from{opacity:0;transform:translateX(calc(var(--dx,1)*26*var(--u)))}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateX(calc(var(--dx,1)*-16*var(--u)))}}
+@keyframes rise{from{opacity:0;transform:translateY(calc(16*var(--u)))}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.07)}100%{transform:scale(1)}}
+@keyframes fade{from{opacity:.35;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes float{from{transform:rotate(-6deg) translateY(0)}to{transform:rotate(-4.6deg) translateY(calc(-7*var(--u)))}}
+@keyframes cardIn{from{opacity:0;transform:translateY(calc(44*var(--u))) rotate(-4deg) scale(.94)}to{opacity:1;transform:none}}
+@keyframes wig{from{opacity:0;transform:rotate(-9deg) scale(.7)}to{opacity:1;transform:rotate(-2deg) scale(1)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.screen.out{display:flex;flex-direction:column;position:absolute;left:0;right:0;top:0;height:100%;overflow:hidden;pointer-events:none;animation:out .26s var(--ease) both}
+.screen.out>*{animation:none!important}
+.screen.on>*{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms + 60ms)}
+.screen.on>*:nth-child(1){--i:0}.screen.on>*:nth-child(2){--i:1}.screen.on>*:nth-child(3){--i:2}.screen.on>*:nth-child(4){--i:3}.screen.on>*:nth-child(5){--i:4}.screen.on>*:nth-child(6){--i:5}.screen.on>*:nth-child(7){--i:6}.screen.on>*:nth-child(8){--i:7}.screen.on>*:nth-child(9){--i:8}.screen.on>*:nth-child(10){--i:9}.screen.on>*:nth-child(n+11){--i:10}
+.btn{transition:transform .3s var(--spring),filter .2s,background-color .2s,box-shadow .3s var(--ease)}
+.btn:active{transform:scale(.97)}
+@media(hover:hover){.btn:hover{filter:brightness(1.06);transform:translateY(calc(-1.5*var(--u)));box-shadow:0 calc(8*var(--u)) calc(18*var(--u)) rgba(255,79,31,.28)}.btn.line:hover{box-shadow:none;background:rgba(17,17,17,.05)}.chip:hover,.day:hover,.thumbs button:hover{transform:translateY(calc(-1.5*var(--u)))}.room:hover:not(.on){transform:translateX(calc(3*var(--u)))}.link:hover{opacity:.6}}
+.btn.busy{pointer-events:none;filter:none}
+.btn.busy::before{content:"";display:inline-block;width:calc(14*var(--u));height:calc(14*var(--u));margin-right:calc(10*var(--u));vertical-align:calc(-2*var(--u));border:calc(2*var(--u)) solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.chip,.day,.room,.thumbs button,.link{transition:transform .3s var(--spring),background-color .3s var(--ease),border-color .3s var(--ease),color .3s var(--ease),opacity .2s}
+.chip:active,.day:active,.room:active,.thumbs button:active{transform:scale(.95)}
+.pop{animation:pop .42s var(--ease)!important}
+.fadeswap{animation:fade .4s var(--ease)}
+.seg{position:relative;overflow:hidden}
+.seg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:33.3334%;background:var(--orange);transform:translateX(calc(var(--si,1)*100%));transition:transform .5s var(--spring)}
+.seg button{position:relative;z-index:1;background:none!important;transition:color .3s}
+input[type=range]::-webkit-slider-thumb{transition:transform .25s var(--spring)}input[type=range]:active::-webkit-slider-thumb{transform:scale(1.3)}input[type=range]::-moz-range-thumb{transition:transform .25s var(--spring)}input[type=range]:active::-moz-range-thumb{transform:scale(1.3)}
+.pw{animation:bob 7s ease-in-out infinite alternate}@keyframes bob{from{transform:translateY(0)}to{transform:translateY(calc(-6*var(--u)))}}
+.screen.on .card{animation:cardIn .9s var(--spring) .2s backwards}
+.screen.on .stk{animation:wig .8s var(--spring) .75s backwards}
+.cf{position:fixed;z-index:20;pointer-events:none;border-radius:22%}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.screen.on{animation:none}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+
+<section class="screen on flex" id="login">
+ <div class="login">
+  <p class="tag" style="text-align:center;margin:0 0 calc(6*var(--u))">Welcome To</p>
+  <h1 class="logo"><img src="assets/logo.png" alt="MAKE ROOM"></h1>
+  <p class="p" style="text-align:center;font-size:calc(11*var(--u))">Create an Account to get started</p>
+ </div>
+ <div class="pic"><div class="pw"><img src="assets/login.png" alt="Two people smiling"></div></div>
+ <div class="haz"></div>
+ <button class="btn" data-go="event"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8s-1.7-.8-2.8-.8C7.5 7.5 6.2 8.3 5.4 9.600c-1.600 2.800-.4 6.900 1.100 9.100.8 1.100 1.700 2.300 2.900 2.300 1.100 0 1.600-.7 3-.7s1.800.7 3 .7 2-1.100 2.800-2.200c.9-1.300 1.200-2.500 1.200-2.600 0 0-2.400-.9-2.400-3.600zM14.200 6c.6-.8 1-1.800.9-2.800-.9 0-2 .6-2.600 1.400-.6.700-1.100 1.700-1 2.700 1 .1 2-.5 2.700-1.300z"/></svg>Continue With Apple</button>
+ <button class="btn line" data-go="event" style="margin-top:calc(12*var(--u))"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 7 9-7"/></svg>Continue With Mail</button>
+ <button class="link" data-go="event" style="margin-top:calc(14*var(--u))">Already have an account? log in</button>
+</section>
+
+<section class="screen" id="event">
+ <h1 class="h">What are<span class="sq"></span>you bringing together?</h1>
+ <p class="sub">Tell us about your event and we'll find rooms that fit.</p>
+ <span class="lab">Event Type</span>
+ <div class="chips" id="types"></div>
+ <div class="row lab"><span style="margin:0">Guests</span><span id="gv">40</span></div>
+ <input type="range" id="guests" min="10" max="200" value="40" aria-label="Guests">
+ <span class="lab">Sound Level</span>
+ <div class="seg" id="sound"></div>
+ <div class="dbox"><label class="box"><span><small>Date</small><b id="dLbl"></b></span><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg></span><input type="date" id="dPick" aria-label="Pick a date"></label>
+ <div class="days" id="days"></div></div>
+ <label class="box tbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><small>Time</small><b id="tLbl">Choose Time</b></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg><select id="time" aria-label="Start time"></select></label>
+ <div class="fill"></div><button class="btn" id="cta1" data-go="rooms">Pick an event type</button>
+</section>
+
+<section class="screen" id="rooms"></section>
+<section class="screen rv" id="review"></section>
+<section class="screen" id="confirm"></section>
+<section class="screen" id="done"></section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},HRS=4,INS=35,FEE=28;
+function ci(n,v,c){return '<img class="ci'+(c?' '+c:'')+'" src="assets/ci-'+n+(v?'-'+v:'')+'.png" alt="">'}
+var TI={'Dance Night':'vinyl','Culture Studies':'column','Community Outreach':'dumplings','Youth Night':'peace'};
+var TYPES=['Dance Night','Culture Studies','Community Outreach','Youth Night'],SND=['Quiet','Medium','Loud'];
+var ROOMS=[
+ {n:'School Gym, after hours',p:120,cap:200,snd:2,past:"",ic:'lion'},
+ {n:'Church Hall',p:90,cap:100,snd:1,past:"Hosted community dances, since the 1960's",ic:'church'},
+ {n:'Parking garage rooftop',p:80,cap:150,snd:1,past:'Former market lot.',ic:'palm'}];
+var PV=['assets/pat-4.png','assets/pat-1.png','assets/pat-2.png'];function pv(i){return '--bg:url('+PV[i%3]+')'}
+var NAMES={'Dance Night':'Dance Night','Culture Studies':'Culture Night','Community Outreach':'Food Night','Youth Night':'Game Night'};
+var S={type:'',guests:40,sound:1,di:3,time:'',room:null,photo:1,cur:null,
+ booked:[{n:'Dance Night',w:'Church Hall'},{n:'Culture Studies',w:'School Gym, after hours'}]};
+try{var sv=JSON.parse(localStorage.getItem('mr-booked')||'null');if(sv&&sv.length)S.booked=sv}catch(e){}
+var base=new Date();base.setDate(base.getDate()+1);base.setHours(12,0,0,0);
+function dayAt(i){var d=new Date(base);d.setDate(d.getDate()+i);return d}
+function fmt(d){return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')}
+function money(n){return '$'+n}
+function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},1800)}
+var ORDER=['login','event','rooms','review','confirm','done'],RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+function show(id){var next=$('#'+id),cur=document.querySelector('.screen.on');if(cur===next)return;
+ document.querySelectorAll('.screen.out').forEach(function(o){o.classList.remove('out')});
+ var dir=cur&&ORDER.indexOf(id)<ORDER.indexOf(cur.id)?-1:1;
+ if(cur){cur.style.setProperty('--dx',dir);cur.classList.remove('on');cur.classList.add('out');setTimeout(function(){cur.classList.remove('out')},270)}
+ next.style.setProperty('--dx',dir);next.classList.add('on');var a=$('#app');a.scrollTop=0;window.scrollTo(0,0)}
+function pop(el){if(!el)return;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');setTimeout(function(){el.classList.remove('pop')},450)}
+function swap(el){if(!el)return;el.classList.remove('fadeswap');void el.offsetWidth;el.classList.add('fadeswap')}
+function countUps(id){if(RM)return;[].forEach.call(document.querySelectorAll('#'+id+' [data-count]'),function(el){var to=+el.dataset.count,t0=null;el.textContent=money(0);
+ function f(ts){if(t0===null)t0=ts+320;var k=Math.min(1,Math.max(0,(ts-t0)/900)),e=1-Math.pow(1-k,3);el.textContent=money(Math.round(to*e));if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)})}
+function confetti(){if(RM)return;var c=document.querySelector('#done .card');if(!c)return;var r=c.getBoundingClientRect(),ox=r.left+r.width/2,oy=r.top+r.height*.35,cols=['#FF4F1F','#111','#FF4F1F','#ffb39d','#F4F1EA'];
+ for(var i=0;i<22;i++){var d=document.createElement('div'),sz=7+Math.random()*8,a=-Math.PI/2+(Math.random()-.5)*2.4,v=90+Math.random()*190,dx=Math.cos(a)*v,dy=Math.sin(a)*v,rot=(Math.random()-.5)*540;
+  d.className='cf';d.style.cssText='left:'+ox+'px;top:'+oy+'px;width:'+sz+'px;height:'+sz+'px;background:'+cols[i%cols.length]+';'+(i%5==4?'border:1.5px solid #111':'');document.body.appendChild(d);
+  (function(d,dx,dy,rot){var an=d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) rotate('+rot+'deg)',opacity:1,offset:.55},{transform:'translate('+dx*1.15+'px,'+(dy+170)+'px) rotate('+rot*1.5+'deg)',opacity:0}],{duration:1300+Math.random()*500,easing:'cubic-bezier(.2,.7,.3,1)'});an.onfinish=function(){d.remove()}})(d,dx,dy,rot)}}
+function selectRoom(i){S.room=ROOMS[i];[].forEach.call(document.querySelectorAll('#rooms .room'),function(b){b.classList.toggle('on',+b.dataset.room===i)});var pr=$('#rooms .prev');if(pr){pr.style.setProperty('--bg','url('+PV[i%3]+')');swap(pr)}}
+function selectPhoto(n){S.photo=n;[].forEach.call(document.querySelectorAll('#review .thumbs button'),function(b){b.classList.toggle('on',+b.dataset.ph===n)});var pr=$('#review .prev');if(pr){pr.style.setProperty('--bg','url('+PV[(n-1)%3]+')');pr.innerHTML='Space preview<i>'+n+' / 3</i>';swap(pr)}}
+function avail(){return ROOMS.filter(function(r){return r.cap>=S.guests&&r.snd>=S.sound})}
+function tl(h){var a=h<12?'AM':'PM',x=h%12||12;return x+':00 '+a}
+
+/* event screen */
+var dayKey='';
+function drawEvent(){
+ var ty=$('#types'),sd=$('#sound'),dy=$('#days');
+ if(!ty.children.length)ty.innerHTML=TYPES.map(function(t){return '<button class="chip" data-type="'+t+'">'+t+'</button>'}).join('');
+ if(!sd.children.length)sd.innerHTML=SND.map(function(t,i){return '<button data-snd="'+i+'">'+t+'</button>'}).join('');
+ if(dayKey!==String(base.getTime())){dayKey=String(base.getTime());dy.innerHTML=[0,1,2,3,4].map(function(i){var d=dayAt(i);return '<button class="day" data-di="'+i+'">'+d.toLocaleDateString('en-GB',{weekday:'short'})+'<b>'+d.getDate()+'</b></button>'}).join('')}
+ [].forEach.call(ty.children,function(b){b.classList.toggle('on',b.dataset.type===S.type)});
+ [].forEach.call(sd.children,function(b){b.classList.toggle('on',+b.dataset.snd===S.sound)});sd.style.setProperty('--si',S.sound);
+ [].forEach.call(dy.children,function(b){b.classList.toggle('on',+b.dataset.di===S.di)});
+ var dl=fmt(dayAt(S.di));if($('#dLbl').textContent!==dl){$('#dLbl').textContent=dl;swap($('#dLbl'))}
+ $('#gv').textContent=S.guests;
+ var b=$('#cta1'),bt=S.type?'Find rooms':'Pick an event type';if(b.textContent!==bt){b.textContent=bt;if(S.type)pop(b)}
+ var tt=S.time===''?'Choose Time':tl(+S.time)+' to '+tl(+S.time+HRS);if($('#tLbl').textContent!==tt){$('#tLbl').textContent=tt;swap($('#tLbl'))}
+}
+var ts='<option value="">Choose Time</option>';for(var h=10;h<=20;h++)ts+='<option value="'+h+'">'+tl(h)+' to '+tl(h+HRS)+'</option>';$('#time').innerHTML=ts;
+
+/* rooms */
+function drawRooms(){
+ var list=avail();if(!list.some(function(r){return r===S.room}))S.room=list[list.length-1]||null;
+ var head='<h1 class="h">Rooms for<span class="sq"></span>your '+S.type+'</h1><p class="sub" style="font-size:calc(12*var(--u))">'+list.length+' available for '+S.guests+' guests, '+SND[S.sound].toLowerCase()+' sound.</p>';
+ if(!list.length){$('#rooms').innerHTML=head+'<div class="prev"></div><p class="p gap">No rooms fit this event. Go back and try fewer guests or a lower sound level.</p><button class="btn off gap" data-go="event">Back to my event</button>';return}
+ var rs=list.map(function(r,i){return '<button class="room'+(r===S.room?' on':'')+'" data-room="'+ROOMS.indexOf(r)+'"><span><b>'+(i+1)+'. '+r.n+'</b>Up to '+r.cap+' guests'+(r.past?'<em>Past Life: '+r.past+'</em>':'')+'</span><b>'+money(r.p)+'/hr</b></button>'}).join('');
+ $('#rooms').innerHTML=head+'<div class="prev fl pv" style="'+pv(ROOMS.indexOf(S.room))+'"></div>'+rs+'<div class="fill"></div><button class="btn" data-go="review">Choose Room</button><button class="link" data-go="event">Back</button>';
+}
+/* review */
+function totals(){var r=S.room.p*HRS;return {room:r,total:r+INS+FEE}}
+function drawReview(){
+ var r=S.room,t=totals();
+ $('#review').innerHTML='<div class="prev w pv" style="'+pv(S.photo-1)+'">Space preview<i>'+S.photo+' / 3</i></div><div class="thumbs">'+[1,2,3].map(function(n){return '<button class="'+(S.photo===n?'on':'')+'" data-ph="'+n+'">'+n+'</button>'}).join('')+'</div>'+
+ '<div class="th"><h2 class="t">'+r.n+'</h2><span class="sq"></span></div><p class="p">'+S.type+' · '+S.guests+' guests</p>'+
+ '<div class="sm">Highlights</div><div class="pills"><span>Up to '+r.cap+' guests</span><span>'+SND[S.sound]+' sound</span><span>'+HRS+'-hour booking</span><span>'+money(r.p)+'/hr</span></div>'+
+ '<div class="sm">Past Life</div><p class="p">'+r.past.replace(/\.$/,'')+'.</p>'+
+ '<div class="row sm"><span>Price confirmation</span><span style="font:400 calc(9*var(--u)) Inter">Illustrative pricing</span></div>'+
+ '<div class="line-row"><span>Room ('+HRS+' hrs)</span><span data-count="'+t.room+'">'+money(t.room)+'</span></div><div class="line-row"><span>One-night event insurance</span><span data-count="'+INS+'">'+money(INS)+'</span></div><div class="line-row"><span>Service fee</span><span data-count="'+FEE+'">'+money(FEE)+'</span></div>'+
+ '<div class="total"><span>Total</span><span data-count="'+t.total+'">'+money(t.total)+'</span></div><div class="fill"></div><button class="btn" data-go="confirm">Continue</button><button class="link" data-go="rooms">Back</button>';
+}
+/* confirm */
+var ICONS='<svg viewBox="0 0 40 40" fill="none" stroke="#111" stroke-width="2"><circle cx="20" cy="20" r="15"/><path d="M5 20h30M20 5v30M9 9c6 5 6 17 0 22M31 9c-6 5-6 17 0 22"/></svg><svg viewBox="0 0 40 40" fill="none" stroke="#111" stroke-width="2"><circle cx="20" cy="22" r="11"/><circle cx="20" cy="22" r="6"/><path d="M7 6v10M10 6v10M4 6v10M7 16v18M34 6c-3 3-3 10 0 12v16"/></svg><svg viewBox="0 0 40 40" fill="none" stroke="#111" stroke-width="2"><path d="M5 8c6-2 11-1 15 2 4-3 9-4 15-2v24c-6-2-11-1-15 2-4-3-9-4-15-2zM20 10v24"/></svg><svg viewBox="0 0 40 40" fill="none" stroke="#111" stroke-width="2"><path d="M15 29V9l18-4v20"/><circle cx="11" cy="29" r="4"/><circle cx="29" cy="25" r="4"/></svg>';
+function drawConfirm(){
+ var r=S.room,t=totals();
+ $('#confirm').innerHTML='<div class="row" style="align-items:flex-start"><h1 class="h" style="max-width:calc(260*var(--u))">Your plan, in plain language.</h1><span class="sq" style="width:calc(20*var(--u));height:calc(20*var(--u));margin-top:calc(6*var(--u))"></span></div>'+
+ '<p class="p" style="margin-top:calc(14*var(--u))"><img class="ic" src="assets/icon-pin.png" alt="">'+r.n+', '+HRS+' hours.</p><p class="p" style="margin-top:calc(4*var(--u))"><img class="ic" src="assets/icon-event.png" alt="">'+fmt(dayAt(S.di))+'</p><p class="p" style="font-size:calc(10*var(--u));margin:calc(2*var(--u)) 0 calc(18*var(--u))">'+S.type+' · '+S.guests+' guests · '+SND[S.sound]+' sound</p>'+
+ '<div class="line-row"><span><img class="ic" src="assets/icon-space.png" alt="">Room ('+HRS+' hrs)</span><span data-count="'+t.room+'">'+money(t.room)+'</span></div><div class="line-row"><span>One-night event insurance</span><span data-count="'+INS+'">'+money(INS)+'</span></div><div class="line-row"><span>Service fee</span><span data-count="'+FEE+'">'+money(FEE)+'</span></div><div class="line-row"><span><img class="ic" src="assets/icon-confirmed.png" alt="">Insurance</span><b>Included</b></div><div class="line-row"><span><img class="ic" src="assets/icon-permit.png" alt="">Noise rules: within limits</span><b>Clear</b></div>'+
+ '<div class="total" style="margin-top:calc(22*var(--u))"><span>Total</span><span data-count="'+t.total+'">'+money(t.total)+'</span></div>'+
+ '<p class="fine">Prototype figures are illustrative. Check the City of Toronto\'s current event permit and noise rules before using real numbers.</p><div class="fill"></div><div class="icons">'+ICONS+'</div><button class="btn" data-go="done">Confirm booking</button><button class="link" data-go="review">Back</button>';
+}
+/* done */
+function cardText(){var c=S.cur;return 'Pulling up: '+c.ev+' ('+c.n+') at '+c.w+', '+c.d+(c.t?', '+c.t:'')+', '+HRS+' hours. Up to '+c.g+' guests, sound: '+c.s+'.'}
+function drawDone(){
+ var c=S.cur;
+ $('#done').innerHTML='<div class="row"><span class="brand"><img src="assets/logo.png" alt="MAKE ROOM"></span><span class="lbl">BOOKED</span></div><h1 class="h gap" style="margin-top:calc(34*var(--u))">You\'re in.<br>Tell your people.</h1><p class="sub" style="font-size:calc(12*var(--u))">Your room is booked. Bring your people together with a ready to share event card.</p>'+
+ '<div class="card"><span class="stk">Pulling up</span><h2>'+c.ev+'</h2><p>'+c.n+'</p><p style="margin-top:calc(14*var(--u))">'+c.w+'</p><p>Up to '+c.g+' guests · Sound: '+c.s+'</p><p style="margin-top:calc(14*var(--u))">'+c.d+' · '+HRS+' hours'+(c.t?' · '+c.t:'')+'</p></div>'+
+ '<button class="btn" id="copy">Copy event card text</button><button class="link" data-new="1">Plan another event</button>'+
+ '<div class="row" style="margin-top:calc(26*var(--u))"><b style="font:700 calc(12*var(--u)) Inter">Your other bookings</b><span style="font-size:calc(10*var(--u))">'+S.booked.length+' booked</span></div>'+
+ S.booked.map(function(b){return '<div class="bk"><div><b>'+b.n+'</b><em>Booked</em></div><small>'+b.w+'</small><a data-view="1">View event</a></div>'}).join('');
+}
+/* events */
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-go],[data-type],[data-snd],[data-di],[data-room],[data-ph],[data-new],[data-view],#copy');if(!t)return;
+ if(t.dataset.type){pop(t);S.type=t.dataset.type;drawEvent();return}
+ if(t.dataset.snd){S.sound=+t.dataset.snd;drawEvent();return}
+ if(t.dataset.di){pop(t);S.di=+t.dataset.di;drawEvent();return}
+ if(t.dataset.room){pop(t);selectRoom(+t.dataset.room);return}
+ if(t.dataset.ph){pop(t);selectPhoto(+t.dataset.ph);return}
+ if(t.dataset.view){toast('Event details are not built in this prototype');return}
+ if(t.dataset.new){S.booked.unshift({n:S.cur.n,w:S.cur.w});try{localStorage.setItem('mr-booked',JSON.stringify(S.booked))}catch(x){}S.type='';S.time='';S.room=null;S.photo=1;drawEvent();show('event');return}
+ if(t.id==='copy'){var txt=cardText();(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast('Event card text copied')},function(){var a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Event card text copied')}catch(x){toast('Copy not available here')}a.remove()});return}
+ var g=t.dataset.go;
+ if(g==='rooms'){if(!S.type){toast('Pick an event type first');return}drawRooms();show('rooms');return}
+ if(g==='review'){if(!S.room)return;S.photo=1;drawReview();show('review');countUps('review');return}
+ if(g==='confirm'){drawConfirm();show('confirm');countUps('confirm');return}
+ if(g==='done'){if(t.classList.contains('busy'))return;t.classList.add('busy');t.textContent='Confirming';setTimeout(function(){S.cur={ev:NAMES[S.type]||S.type,n:S.type,w:S.room.n,g:S.guests,s:SND[S.sound].toLowerCase(),d:fmt(dayAt(S.di)),t:S.time===''?'':tl(+S.time)+' to '+tl(+S.time+HRS)};drawDone();show('done');setTimeout(confetti,480)},RM?200:1000);return}
+ if(g==='event'){drawEvent()}
+ show(g);
+});
+$('#guests').addEventListener('input',function(){S.guests=+this.value;$('#gv').textContent=S.guests;var g=$('#gv');g.classList.remove('pop');void g.offsetWidth;g.classList.add('pop')});
+$('#time').addEventListener('change',function(){S.time=this.value;drawEvent()});
+$('#dPick').addEventListener('change',function(){if(!this.value)return;var p=this.value.split('-'),d=new Date(+p[0],p[1]-1,+p[2],12),n=Math.round((d-base)/864e5);if(n<0){toast('Pick a future date');return}base.setTime(d.getTime());S.di=0;drawEvent()});
+drawEvent();
+})();
+
+</script>
+</body>
+</html>
